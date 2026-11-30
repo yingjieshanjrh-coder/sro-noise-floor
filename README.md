@@ -65,7 +65,7 @@ distinguishable from randomness.
    the tabulated values scatter with temperature about twice as much as
    sampling alone allows, and in the longest released runs the parameters
    at 4–6 trials per atom differ from the late-run values by 0.06–0.11
-   (rms), so the reported budget does not reach equilibrium in those runs.
+   (rms), so the reported budget appears too short to reach equilibrium in those runs.
    The CrCoNi values of Ding et al. (PNAS 2018; 18 independent 180-atom
    cells) are significant even for a single cell (|z| = 3–6.5). For GeSn
    (Cao et al., ACS AMI 2020; 32-, 64- and 128-atom cells) the Sn–Sn
