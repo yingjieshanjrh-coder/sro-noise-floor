@@ -11,6 +11,7 @@ authors:
 version: 0.3.0
 date-released: 2026-11-30
 license: MIT
+doi: 10.5281/zenodo.24699501
 repository-code: "https://github.com/yingjieshanjrh-coder/sro-noise-floor"
 keywords:
   - short-range order
@@ -18,6 +19,9 @@ keywords:
   - high-entropy alloys
   - finite-size effects
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24699501
+    description: Zenodo archive of version 0.3.0
   - type: doi
     value: 10.5281/zenodo.24543374
     description: Zenodo archive of version 0.2.0
