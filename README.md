@@ -38,7 +38,7 @@ distinguishable from randomness.
 
    For an equiatomic quinary fcc alloy in a 108-atom cell, the first-shell
    null standard deviation is 0.17 for like pairs and 0.11 for unlike pairs.
-   Resolving |α| = 0.05 at 2σ needs about 4300 atoms.
+   Resolving a like-pair |α| = 0.05 at 2σ needs about 4300 atoms.
 
 4. **Single small-cell snapshots rarely detect real SRO.** In a quinary fcc
    lattice gas whose true first-shell order reaches |α| = 0.17, a
@@ -62,8 +62,8 @@ distinguishable from randomness.
    configurations (median 5.7); the scatter between runs with different
    seeds agrees with this to within a factor 1.4 in variance. With this
    n_eff all six tabulated states are non-random (global p ≤ 2×10⁻⁴), but
-   the tabulated values scatter with temperature about twice as much as
-   sampling alone allows, and in the longest released runs the parameters
+   the tabulated values scatter with temperature with about 2.6 times the
+   variance that sampling alone allows, and in the longest released runs the parameters
    at 4–6 trials per atom differ from the late-run values by 0.06–0.11
    (rms), so the reported budget appears too short to reach equilibrium in those runs.
    The CrCoNi values of Ding et al. (PNAS 2018; 18 independent 180-atom
@@ -198,7 +198,7 @@ Full table: [data/reference_table.csv](data/reference_table.csv).
 ## Reproduce
 
 ```bash
-cd scripts && ./run_all.sh     # about 7 minutes on 2 cores
+cd scripts && ./run_all.sh     # about 25 minutes on 2 cores
 ```
 
 Raw numbers behind every figure are written to `data/`.
@@ -227,16 +227,27 @@ tests/          pytest suite (enumeration, sampling, asymptotics, CLI)
   periodic cells in which a pair of sites is joined by several lattice
   vectors; the mapping to Warren–Cowley parameters, including their
   composition-independent finite-cell bias and an exactly unbiased
-  estimator; a leading-order law in terms of the bond count; and a
-  global test that accounts for the constraints and correlations.
+  estimator; and a global test that accounts for the constraints and
+  correlations.
+* **Random-alloy variance of correlation functions.** For cluster
+  correlation functions, Zunger et al. (Phys. Rev. Lett. 65, 353 (1990))
+  and Goff et al. (Phys. Rev. B 104, 054109 (2021)) estimated the
+  random-alloy variance assuming independent site occupations, of order
+  1/(N m) for a cluster with m copies per site. The leading-order
+  expressions here reduce to this for unlike pairs in a binary alloy; the
+  exact finite-cell, fixed-composition results and the covariances are
+  what is new.
 * **Empirical randomness checks.** Several codes judge the randomness of
   a supercell by comparing its Warren–Cowley parameters with those of
   randomly generated cells (e.g. the randomness score of SimplySQS,
   arXiv:2510.18020). The exact moments here give the same reference
   without sampling and extend it to formal tests.
-* **Observations of the effect.** Small-cell studies have noted that
-  random cells yield a spread of α and values biased away from zero
-  (e.g. arXiv:2307.05709). The present results quantify both exactly.
+* **Cell-size convergence of SRO.** Cao, Sheriff and Freitas
+  (npj Comput. Mater. 2025, doi:10.1038/s41524-025-01722-2) showed with
+  machine-learned potentials that converging the SRO of CrCoNi requires
+  cells about ten times larger than those of typical DFT studies. The
+  present results give the purely statistical part of this cell-size
+  requirement in closed form.
 
 ## Scope and limitations
 
@@ -249,7 +260,7 @@ tests/          pytest suite (enumeration, sampling, asymptotics, CLI)
 
 ## Citation
 
-If you use this code, please cite the archived release:
+If you use this code, please cite the archived release (the Zenodo record below is version 0.2.0; later versions are linked from it):
 
 ```
 Y. Shan, sro-noise-floor: exact finite-size statistics for Warren-Cowley

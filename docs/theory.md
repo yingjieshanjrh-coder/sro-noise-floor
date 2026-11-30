@@ -114,11 +114,16 @@ $$ \operatorname{Var}(\tilde\alpha^s_{aa}) \simeq \frac{(1-c_a)^2}{B_s\, c_a^2},
 
 and $\operatorname{Corr}(\alpha^s,\alpha^t)=O(1/N)$ for $s\ne t$. The
 lattice enters only through the number of bonds. For a binary alloy the
-unlike-pair variance is $1/B_s$ irrespective of composition. Equation (6)
+unlike-pair variance is $1/B_s$ irrespective of composition, which agrees
+with the independent-site estimate of the random-alloy variance of pair
+correlation functions (Zunger et al., Phys. Rev. Lett. 65, 353 (1990);
+Goff et al., Phys. Rev. B 104, 054109 (2021)). Equation (6)
 is checked against the exact result to $2\times10^{-4}$ relative accuracy
-at $N=2\times10^5$ in the test suite. At $N\lesssim 100$ it overestimates
-the exact standard deviation by up to 30 % (Fig. 1b), so the exact form
-should be used for small cells.
+at $N=2\times10^5$ in the test suite. In small cells it is not accurate
+(Fig. 1b): for an equiatomic quinary alloy it overestimates the exact
+standard deviation by up to 27 % in a 32-site fcc cell and 46 % in a
+16-site bcc cell, while in a 64-site diamond cell it is within 4 %. The
+exact form should be used below about 100 sites.
 
 ## 5. Tests
 
@@ -142,7 +147,7 @@ should be used for small cells.
 
 If $\bar\alpha$ is averaged over $n$ configurations, divide the null
 covariance by the *effective* number of independent configurations
-$n_{\rm eff}=n/(2\tau)$, where $\tau$ is the integrated autocorrelation
+$n_{\rm eff}=\max[1,\,n/(2\tau)]$, where $\tau=\tfrac12+\sum_{k\ge1}\rho_k$ is the integrated autocorrelation
 time of the Monte Carlo chain measured in snapshot intervals. Using $n$
 in place of $n_{\rm eff}$ overstates significance. Note also that
 averaging reduces noise but not the bias (3) of the standard estimator,

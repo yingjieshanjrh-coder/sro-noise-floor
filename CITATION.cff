@@ -6,10 +6,11 @@ authors:
   - family-names: Shan
     given-names: Yingjie
     email: yingjieshanjrh@gmail.com
-version: 0.2.0
-date-released: 2026-11-25
+    affiliation: "School of Chemistry, University of St Andrews"
+    orcid: "https://orcid.org/0009-0007-6218-1248"
+version: 0.3.0
+date-released: 2026-11-30
 license: MIT
-doi: 10.5281/zenodo.24543374
 repository-code: "https://github.com/yingjieshanjrh-coder/sro-noise-floor"
 keywords:
   - short-range order
@@ -19,4 +20,4 @@ keywords:
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24543374
-    description: Zenodo archive of version 0.1.0
+    description: Zenodo archive of version 0.2.0

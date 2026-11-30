@@ -1,9 +1,13 @@
 {
   "title": "sro-noise-floor: exact finite-size statistics for Warren-Cowley short-range-order parameters",
   "upload_type": "software",
-  "description": "Exact mean and covariance of Warren-Cowley short-range-order parameters for a random arrangement of atoms in a finite periodic supercell (any lattice, composition, cell size and coordination shells), an unbiased estimator, significance tests (single-parameter, global chi-squared, permutation), a POSCAR command-line tool, and scripts reproducing all figures.",
+  "description": "Exact mean and covariance of Warren-Cowley short-range-order parameters for a random arrangement of atoms in a finite periodic supercell (any lattice, composition, cell size and coordination shells), an unbiased estimator, significance tests (single-parameter, global chi-squared, permutation), a POSCAR command-line tool, swap Monte Carlo power analysis, a test of averaging correlated Monte Carlo snapshots, an analysis of published DFT Monte Carlo trajectories, and scripts reproducing all figures.",
   "creators": [
-    {"name": "Shan, Yingjie"}
+    {
+      "name": "Shan, Yingjie",
+      "affiliation": "School of Chemistry, University of St Andrews",
+      "orcid": "0009-0007-6218-1248"
+    }
   ],
   "license": "MIT",
   "keywords": [
