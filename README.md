@@ -242,6 +242,11 @@ tests/          pytest suite (enumeration, sampling, asymptotics, CLI)
   randomly generated cells (e.g. the randomness score of SimplySQS,
   arXiv:2510.18020). The exact moments here give the same reference
   without sampling and extend it to formal tests.
+* **Finite-cell reference offsets in practice.** Attiaoui et al.
+  (arXiv:2603.27876, 2026) found that the random reference of their
+  128-atom GeSn special quasirandom structures was offset from zero and
+  attributed this qualitatively to the finite cell; the exact moments
+  here quantify such offsets for random cells.
 * **Cell-size convergence of SRO.** Cao, Sheriff and Freitas
   (npj Comput. Mater. 2025, doi:10.1038/s41524-025-01722-2) showed with
   machine-learned potentials that converging the SRO of CrCoNi requires
