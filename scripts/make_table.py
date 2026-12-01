@@ -22,12 +22,18 @@ for label, st, reps_list, comp in setups:
     for reps in reps_list:
         cell = build_supercell(st, reps, 1)
         N = cell.n_sites
-        counts = [int(round(c * N)) for c in comp]
-        counts[-1] = N - sum(counts[:-1])
+        if len(set(comp)) == 1:
+            # equiatomic: spread the remainder so that counts differ by <= 1
+            q, r = divmod(N, len(comp))
+            counts = [q + 1] * r + [q] * (len(comp) - r)
+        else:
+            counts = [int(round(c * N)) for c in comp]
+            counts[0] = N - sum(counts[1:])
         null = WCNull(cell, counts, [0])
-        a = len(comp) - 1        # minority/last species: worst like pair
+        a = int(np.argmin(counts))   # species with fewest atoms: largest like-pair noise
         sd_like = float(null.exact_var(0, a, a, "unbiased")) ** 0.5
-        sd_unl = float(null.exact_var(0, 0, a, "unbiased")) ** 0.5
+        b = int(np.argmax(counts)) if a != int(np.argmax(counts)) else (a + 1) % len(counts)
+        sd_unl = float(null.exact_var(0, b, a, "unbiased")) ** 0.5
         bias = float(standard_bias(N, counts, a, a))
         rows.append(dict(system=label, N=N, z=cell.coordination(0),
                          counts="/".join(map(str, counts)),
