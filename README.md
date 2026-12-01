@@ -1,6 +1,6 @@
 # sro-noise-floor
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24699501.svg)](https://doi.org/10.5281/zenodo.24699501)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24703098.svg)](https://doi.org/10.5281/zenodo.24703098)
 
 **Exact finite-size statistics for Warren–Cowley short-range-order parameters.**
 
@@ -285,8 +285,8 @@ If you use this code, please cite the archived release:
 
 ```
 Y. Shan, sro-noise-floor: exact finite-size statistics for Warren-Cowley
-short-range-order parameters, version 0.3.0 (2026).
-Zenodo. https://doi.org/10.5281/zenodo.24699501
+short-range-order parameters, version 0.3.1 (2026).
+Zenodo. https://doi.org/10.5281/zenodo.24703098
 ```
 
 ```bibtex
@@ -294,11 +294,11 @@ Zenodo. https://doi.org/10.5281/zenodo.24699501
   author    = {Shan, Yingjie},
   title     = {sro-noise-floor: exact finite-size statistics for
                Warren-Cowley short-range-order parameters},
-  version   = {0.3.0},
+  version   = {0.3.1},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24699501},
-  url       = {https://doi.org/10.5281/zenodo.24699501}
+  doi       = {10.5281/zenodo.24703098},
+  url       = {https://doi.org/10.5281/zenodo.24703098}
 }
 ```
 

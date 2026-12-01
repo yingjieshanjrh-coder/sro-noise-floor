@@ -9,9 +9,9 @@ authors:
     affiliation: "School of Chemistry, University of St Andrews"
     orcid: "https://orcid.org/0009-0007-6218-1248"
 version: 0.3.1
-date-released: 2026-11-30
+date-released: 2026-12-01
 license: MIT
-doi: 10.5281/zenodo.24699501
+doi: 10.5281/zenodo.24703098
 repository-code: "https://github.com/yingjieshanjrh-coder/sro-noise-floor"
 keywords:
   - short-range order
@@ -19,6 +19,9 @@ keywords:
   - high-entropy alloys
   - finite-size effects
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24703098
+    description: Zenodo archive of version 0.3.1
   - type: doi
     value: 10.5281/zenodo.24699501
     description: Zenodo archive of version 0.3.0
