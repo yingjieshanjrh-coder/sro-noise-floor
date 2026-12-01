@@ -99,8 +99,12 @@ between the two terms.
 These pair counts are the multicomponent "join counts" of spatial
 statistics; the two-colour case under sampling without replacement is
 classical (Cliff and Ord, *Spatial Processes*, 1981). Equation (5)
-extends it to several colours, to two different neighbour graphs at once
-(cross-shell covariance) and to periodic multigraphs.
+extends it to several colours and to two different neighbour graphs at
+once (cross-shell covariance). For two species the like-pair parameter is
+$\alpha_{AA}=-[(1-c_A)/c_A]\,I$, with $I$ Moran's coefficient of the $A$
+indicator, so the binary mean and variance, for arbitrary weights and hence
+also for periodic multigraphs, are those of Moran's $I$ under randomization
+(Moran 1950; Cliff and Ord 1981).
 
 ## 4. Leading order
 
@@ -152,3 +156,11 @@ time of the Monte Carlo chain measured in snapshot intervals. Using $n$
 in place of $n_{\rm eff}$ overstates significance. Note also that
 averaging reduces noise but not the bias (3) of the standard estimator,
 which is a property of the cell, not of the sampling.
+
+$\tau$ can only be measured on a chain much longer than $\tau$ itself. On
+shorter runs a windowed estimate saturates at $n_{\rm eff}\approx4$–5
+whatever the true value (`scripts/neff_estimator_check.py`). A safer upper
+bound comes from the number of accepted exchanges: on a chain that samples
+the random state of a 108-site fcc cell one independent configuration takes
+about 0.42 exchanges per atom, and an ordering chain decorrelates more slowly
+per accepted exchange.

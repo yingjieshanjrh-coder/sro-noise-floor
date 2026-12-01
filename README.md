@@ -36,8 +36,9 @@ distinguishable from randomness.
    - Var(α_aa) = (1 − c_a)² / (B c_a²)
    - Var(α_ab) = [(1 − c_a)(1 − c_b) + c_a c_b] / (2 B c_a c_b)
 
-   For an equiatomic quinary fcc alloy in a 108-atom cell, the first-shell
-   null standard deviation is 0.17 for like pairs and 0.11 for unlike pairs.
+   For an equiatomic quinary fcc alloy in a 108-atom cell (22/22/22/21/21
+   atoms), the first-shell null standard deviation is 0.15–0.16 for like
+   pairs and 0.11 for unlike pairs.
    Resolving a like-pair |α| = 0.05 at 2σ needs about 4300 atoms.
 
 4. **Single small-cell snapshots rarely detect real SRO.** In a quinary fcc
@@ -57,15 +58,20 @@ distinguishable from randomness.
    and NiCrCoFe in 108-atom cells (Tamm et al., Acta Mater. 2015; 400 and
    600 MC steps, about 4–6 swap trials per atom), the DFT-MC trajectories
    the authors later released (doi:10.23673/RE-518; mostly preliminary
-   runs) show that an average over the second half of a run, 50 to 1500
-   snapshots, carries the information of only 4–11 independent
-   configurations (median 5.7); the scatter between runs with different
-   seeds agrees with this to within a factor 1.4 in variance. With this
-   n_eff all six tabulated states are non-random (global p ≤ 2×10⁻⁴), but
-   the tabulated values scatter with temperature with about 2.6 times the
-   variance that sampling alone allows, and in the longest released runs the parameters
-   at 4–6 trials per atom differ from the late-run values by 0.06–0.11
-   (rms), so the reported budget appears too short to reach equilibrium in those runs.
+   runs) are too short to measure an autocorrelation time: a windowed
+   estimate returns n_eff ≈ 4–5 whatever the true value once a series is
+   not much longer than its correlation time (`scripts/neff_estimator_check.py`).
+   Counting accepted exchanges gives an upper bound instead: the second half
+   of a run carries at most 1–10 independent configurations (median 1.9),
+   and a budget of 4–6 trials per atom at most about 1–3. The tabulated
+   values scatter with temperature as expected for about two independent
+   configurations. With one configuration per entry, the order at 500 K
+   (both alloys, p ≤ 3×10⁻⁴) and in NiCrCo at 800 K (p = 0.01) is
+   significant, but NiCrCo at 1200 K (p = 0.18) and NiCrCoFe at 800 K
+   (p = 0.22) are not; with two, all six entries are (p ≤ 0.02). In the
+   longest released runs the averages at 4–6 trials per atom and over the
+   last quarter agree within about 2σ, so whether that budget suffices for
+   equilibrium cannot be decided from these data.
    The CrCoNi values of Ding et al. (PNAS 2018; 18 independent 180-atom
    cells) are significant even for a single cell (|z| = 3–6.5). For GeSn
    (Cao et al., ACS AMI 2020; 32-, 64- and 128-atom cells) the Sn–Sn
@@ -77,7 +83,9 @@ distinguishable from randomness.
    Averaging 10–50 snapshots taken a few exchanges apart in a chain that
    samples the random state, and dividing the null covariance by the
    number of snapshots, declares a random 108-atom cell ordered in up to
-   99 % of cases; dividing by n_eff restores the nominal rate.
+   99 % of cases; dividing by n_eff restores the nominal rate. One
+   independent configuration of this chain takes about 0.42 exchanges per
+   atom.
 
 ## Install
 
@@ -153,23 +161,23 @@ correct for uncorrelated snapshots (see docs/theory.md §6).
 
 ## Reference noise floor (first shell, unbiased estimator, one snapshot)
 
-σ is the exact null standard deviation; "like" is the minority (last)
-species. The bias column is the null mean of the standard estimator.
+σ is the exact null standard deviation; "like" is the species with the
+fewest atoms (equiatomic compositions are split as evenly as N allows). The bias column is the null mean of the standard estimator.
 
 | system | N | σ(α) like | σ(α) unlike | standard-estimator bias (like) |
 |---|---:|---:|---:|---:|
-| CrMnFeCoNi (fcc, equiatomic) | 108 | 0.169 | 0.112 | +0.041 |
-| CrMnFeCoNi (fcc, equiatomic) | 256 | 0.099 | 0.072 | +0.015 |
+| CrMnFeCoNi (fcc, equiatomic) | 108 | 0.159 | 0.109 | +0.039 |
+| CrMnFeCoNi (fcc, equiatomic) | 256 | 0.102 | 0.072 | +0.016 |
 | CrMnFeCoNi (fcc, equiatomic) | 500 | 0.073 | 0.053 | +0.008 |
 | CrMnFeCoNi (fcc, equiatomic) | 864 | 0.056 | 0.040 | +0.005 |
 | CrMnFeCoNi (fcc, equiatomic) | 2048 | 0.036 | 0.026 | +0.002 |
 | CrCoNi (fcc, equiatomic) | 108 | 0.076 | 0.059 | +0.019 |
-| CrCoNi (fcc, equiatomic) | 256 | 0.050 | 0.039 | +0.008 |
+| CrCoNi (fcc, equiatomic) | 256 | 0.051 | 0.039 | +0.008 |
 | CrCoNi (fcc, equiatomic) | 500 | 0.036 | 0.029 | +0.004 |
 | CrCoNi (fcc, equiatomic) | 864 | 0.028 | 0.022 | +0.002 |
 | CrCoNi (fcc, equiatomic) | 2048 | 0.018 | 0.014 | +0.001 |
 | NbMoTaW (bcc, equiatomic) | 128 | 0.132 | 0.096 | +0.024 |
-| NbMoTaW (bcc, equiatomic) | 250 | 0.092 | 0.069 | +0.012 |
+| NbMoTaW (bcc, equiatomic) | 250 | 0.096 | 0.070 | +0.012 |
 | NbMoTaW (bcc, equiatomic) | 432 | 0.072 | 0.053 | +0.007 |
 | NbMoTaW (bcc, equiatomic) | 1024 | 0.047 | 0.035 | +0.003 |
 | NbMoTaW (bcc, equiatomic) | 2000 | 0.034 | 0.025 | +0.002 |
@@ -192,7 +200,7 @@ Full table: [data/reference_table.csv](data/reference_table.csv).
 | ![](figures/fig2_dilute_gesn.png) | **Fig. 2** (a) Null mean of the standard like-pair estimator. (b) Actual false-positive rate of a nominal 5 % one-sided z-test for Sn–Sn avoidance in diamond-lattice GeSn. (c) Smallest attainable p-value for avoidance from a single configuration. |
 | ![](figures/fig3_detectability.png) | **Fig. 3** (a) Sites needed for a 2σ first-shell signal, fcc, equiatomic K-component alloys. (b) Exact noise floor for an equiatomic quinary fcc cell; dotted: leading order. |
 | ![](figures/fig4_power.png) | **Fig. 4** Swap Monte Carlo of a quinary fcc lattice gas with fixed first-shell pair interactions, 300 independent snapshots per point. (a) Detection rate of the global χ² test. The false-positive rate on random cells is 4–7 % for all sizes. (b) Fraction of pairs with true \|α\| > 0.02 whose sign is reproduced by one snapshot. |
-| ![](figures/fig5_literature.png) | **Fig. 5** (a) First-shell like-pair values reported for NiCrCoFe in a 108-atom cell (Tamm et al. 2015) with the ±2σ band of a random 108-atom cell. (b) z-scores of published values against the exact random-cell null; for Tamm et al. both for one configuration (open) and for the n_eff measured on their trajectories (filled). |
+| ![](figures/fig5_literature.png) | **Fig. 5** (a) First-shell like-pair values reported for NiCrCoFe in a 108-atom cell (Tamm et al. 2015) with the ±2σ band of a random 108-atom cell. (b) z-scores of published values against the exact random-cell null; for Tamm et al. both for one configuration (open) and for n_eff = 2 (filled), the value suggested by the released trajectories and by the scatter of the tabulated values. |
 | ![](figures/fig6_tamm_chains.png) | **Fig. 6** DFT-MC trajectories of NiCrCo (108 atoms) released by Tamm et al.: (a) Cr–Cr parameter along the chain with the ±2σ band of a random cell; (b) p-value of the global test for each configuration. |
 
 ## Reproduce
@@ -229,6 +237,14 @@ tests/          pytest suite (enumeration, sampling, asymptotics, CLI)
   composition-independent finite-cell bias and an exactly unbiased
   estimator; and a global test that accounts for the constraints and
   correlations.
+* **Moran's I.** For two species the like-pair parameter is
+  α_AA = −[(1 − c_A)/c_A] I, with I Moran's spatial autocorrelation
+  coefficient of the A indicator. Its randomization mean −1/(N − 1) and
+  variance for arbitrary weights (Moran, Biometrika 37, 17 (1950); Cliff
+  and Ord 1981) therefore give the binary case, including repeated bonds.
+  What is added here is the full covariance for K > 2 species and several
+  shells, which allows one joint test instead of a Bonferroni correction
+  over pairs and shells (Oden, Geogr. Anal. 16, 1 (1984)).
 * **Random-alloy variance of correlation functions.** For cluster
   correlation functions, Zunger et al. (Phys. Rev. Lett. 65, 353 (1990))
   and Goff et al. (Phys. Rev. B 104, 054109 (2021)) estimated the
