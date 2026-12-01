@@ -52,6 +52,10 @@ T15 = {
     }),
 }
 TEMPS = (500, 800, 1200)
+# n_eff of the published averages: the released trajectories bound it from
+# above by about 1 to 3 for a budget of 4-6 trials per atom (tamm_chains.py)
+N_EFF_GRID = (1, 2, 4)
+N_EFF_T15 = 2
 global_tests = []
 resid = {"like": [], "unlike": []}
 for alloy, (names, counts, table) in T15.items():
@@ -81,7 +85,9 @@ for alloy, (names, counts, table) in T15.items():
         good = w > w.max() * 1e-9
         chi2 = float(np.sum((V[:, good].T @ d) ** 2 / w[good]))
         dof = int(good.sum())
-        global_tests.append((alloy, T, chi2, dof, stats.chi2.sf(chi2, dof)))
+        # chi2 scales with the number of independent configurations averaged
+        global_tests.append((alloy, T, chi2, dof)
+                            + tuple(stats.chi2.sf(n * chi2, dof) for n in N_EFF_GRID))
     # scatter about a smooth temperature dependence alpha = u + v / T
     X = np.column_stack([np.ones(3), 1.0 / np.array(TEMPS)])
     for (p, q), vals in table.items():
@@ -91,9 +97,9 @@ for alloy, (names, counts, table) in T15.items():
         kind = "like" if p == q else "unlike"
         resid[kind].append(rss / sd[a, b] ** 2)   # in units of null var
 
-print("Tamm 2015, global chi2 per temperature (single snapshot null):")
+print("Tamm 2015, global chi2 per temperature; p for n_eff = 1, 2, 4:")
 for g in global_tests:
-    print("  %-9s %4d K  chi2=%6.2f  dof=%d  p=%.3g" % g)
+    print("  %-9s %4d K  chi2=%6.2f  dof=%d  p=%.3g  %.3g  %.3g" % g)
 ratio = np.mean(resid["like"] + resid["unlike"])
 print(f"  scatter about alpha=u+v/T: mean RSS / null var = {ratio:.2f} "
       f"(1 dof per pair) -> implied n_eff ~ {1 / ratio:.1f}")
@@ -145,7 +151,8 @@ with open(os.path.join(DATA, "literature_reassessment.csv"), "w",
 with open(os.path.join(DATA, "literature_global_tests.csv"), "w",
           newline="") as f:
     w = csv.writer(f)
-    w.writerow(["system", "T", "chi2", "dof", "p"])
+    w.writerow(["system", "T", "chi2_single", "dof"]
+               + [f"p_neff{n}" for n in N_EFF_GRID])
     w.writerows(global_tests)
 
 t15 = [r for r in rows if r["source"] == "Tamm 2015"]
@@ -153,6 +160,9 @@ sig = sum(abs(r["z"]) > 2 for r in t15)
 print(f"\nTamm 2015: {sig}/{len(t15)} values exceed 2 sigma of the "
       f"single-snapshot null; median |z| = "
       f"{np.median([abs(r['z']) for r in t15]):.2f}")
+for n in N_EFF_GRID[1:]:
+    print(f"  n_eff = {n}: {sum(abs(r['z']) * np.sqrt(n) > 2 for r in t15)}"
+          f"/{len(t15)} values exceed 2 sigma")
 for r in rows:
     if r["source"] != "Tamm 2015":
         print(f"  {r['source']:9s} {r['pair']:18s} alpha={r['alpha']:+.3f} "
@@ -182,13 +192,6 @@ ax.set_ylim(-0.6, 0.55)
 panel_label(ax, "a")
 
 ax = axes[1]
-# effective number of independent configurations measured on the
-# authors' own DFT-MC trajectories (tamm_chains.py); median over 24 runs
-try:
-    import pandas as _pd
-    N_EFF_T15 = float(_pd.read_csv(os.path.join(DATA, "tamm_chains.csv")).n_eff.median())
-except (FileNotFoundError, ImportError):
-    N_EFF_T15 = 5.7
 rng = np.random.default_rng(0)
 ypos = 0
 labels = []
@@ -198,7 +201,7 @@ for k, alloy in enumerate(("NiCrCo", "NiCrCoFe")):
     ax.plot(zs, ypos + jit, MK[k], color=C[k], mfc="none", mew=1.0, ms=5)
     ax.plot(zs * np.sqrt(N_EFF_T15), ypos + 1 + jit, MK[k], color=C[k], ms=5)
     labels += [f"Tamm: {alloy}, 108 (1 config.)",
-               f"Tamm: {alloy}, 108 ($n_{{\\rm eff}}$={N_EFF_T15:.1f})"]
+               f"Tamm: {alloy}, 108 ($n_{{\\rm eff}}$={N_EFF_T15})"]
     ypos += 2
 d18 = [r for r in rows if r["source"] == "Ding 2018"]
 ax.plot([r["z"] for r in d18 if "18" not in r["pair"]], [ypos] * 3, MK[2],

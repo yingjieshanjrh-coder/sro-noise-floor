@@ -13,7 +13,18 @@ structures of the Metropolis chain.  The accepted chain is reconstructed from
 the site differences between consecutive trials: a trial that is followed by
 a structure one exchange away from it was accepted.
 
-Output: data/tamm_chains.csv, data/tamm_between_runs.csv,
+Effective number of independent configurations.  The runs are too short for
+a reliable autocorrelation time: windowed estimators return n_eff of about
+four to five whatever the true value once the series is not much longer than
+its correlation time (see neff_estimator_check.py).  Instead an upper bound
+is used.  On a chain that samples the random state, where every exchange is
+accepted, one independent configuration of the 108-site cell takes about
+0.42 exchanges per atom (snapshot_averaging.py).  An ordering chain at finite
+temperature decorrelates more slowly per accepted exchange, so
+
+    n_eff <= max(1, accepted exchanges per atom / 0.42).
+
+Output: data/tamm_chains.csv, data/tamm_equilibration.csv,
 figures/fig6_tamm_chains.{png,pdf}.
 """
 import csv
@@ -66,19 +77,18 @@ def accepted_chain(t):
     return np.array(s), n_acc
 
 
-def tau_int(x):
-    x = x - x.mean(0)
-    v = (x * x).mean(0)
-    v[v == 0] = np.inf
-    t = np.full(x.shape[1], 0.5)
-    alive = np.ones(x.shape[1], bool)
-    for k in range(1, len(x) // 4):
-        r = (x[:-k] * x[k:]).mean(0) / v
-        alive &= r > 0.05
-        if not alive.any():
-            break
-        t += np.where(alive, r, 0)
-    return float(np.mean(t))
+def exchanges_per_config():
+    """Exchanges per atom per independent configuration of the random-state
+    chain, 2 tau m / N, from data/snapshot_averaging.csv (rows with tau
+    resolved, i.e. tau > 0.6 snapshots)."""
+    with open(os.path.join(DATA, "snapshot_averaging.csv")) as f:
+        r = [row for row in csv.DictReader(f) if float(row["tau"]) > 0.6]
+    return float(np.mean([2 * float(x["tau"]) * int(x["swaps_between"])
+                          for x in r])) / 108.0
+
+
+def n_accepted(s, start, stop):
+    return sum(1 for k in range(max(start, 1), stop) if (s[k] != s[k - 1]).any())
 
 
 def global_test(alpha, null, scale=1.0):
@@ -111,6 +121,9 @@ def main(tarpath):
             cfg[index[k]] = s
         return cfg
 
+    x_per = exchanges_per_config()
+    print("exchanges per atom per independent configuration (random chain): "
+          "%.2f" % x_per)
     rows, chains, nulls = [], {}, {}
     for d in dirs:
         alloy = "NiCrCo" if "/NiCrCo/" in d else "NiCrCoFe"
@@ -124,17 +137,20 @@ def main(tarpath):
         s, n_acc = accepted_chain(t)
         al = warren_cowley(cell, s, [0], K, "standard").reshape(len(s), K, K)
         iu = np.triu_indices(K)
-        half = al[len(al) // 2:]
-        tau = tau_int(half[:, iu[0], iu[1]])
-        neff = max(1.0, len(half) / (2 * tau))
+        h0 = len(al) // 2
+        half = al[h0:]
+        acc2 = n_accepted(s, h0 + 1, len(s)) / 108
+        neff = max(1.0, acc2 / x_per)
         p_chain = [global_test(a, null)[2] for a in al]
-        chains[(alloy, T, sim)] = dict(alpha=al, p=np.array(p_chain), n_acc=n_acc, neff=neff)
+        chains[(alloy, T, sim)] = dict(alpha=al, s=s, p=np.array(p_chain), n_acc=n_acc, neff=neff)
         rows.append(dict(alloy=alloy, T=T, sim=sim, trials=len(t), accepted=n_acc,
                          accepted_per_atom=round(n_acc / 108, 2),
                          p_start=p_chain[0], p_final=p_chain[-1],
-                         n_snapshots_second_half=len(half), tau=round(tau, 1),
-                         n_eff=round(neff, 1),
-                         p_second_half_neff=global_test(half.mean(0), null, neff)[2]))
+                         n_snapshots_second_half=len(half),
+                         accepted_per_atom_second_half=round(acc2, 2),
+                         n_eff_upper=round(neff, 1),
+                         p_second_half_neff1=global_test(half.mean(0), null, 1.0)[2],
+                         p_second_half_neff_upper=global_test(half.mean(0), null, neff)[2]))
         print(rows[-1], flush=True)
 
     with open(os.path.join(DATA, "tamm_chains.csv"), "w", newline="") as f:
@@ -142,27 +158,37 @@ def main(tarpath):
         w.writeheader()
         w.writerows(rows)
 
-    # independent seeds (simulations 1 and 2) against the predicted scatter
-    brows, ratios = [], []
-    for alloy, K in (("NiCrCo", 3), ("NiCrCoFe", 4)):
+    neffs = [r["n_eff_upper"] for r in rows]
+    print("n_eff upper bound, second halves: %.1f-%.1f, median %.1f"
+          % (min(neffs), max(neffs), np.median(neffs)))
+
+    # equilibration: average over 4-6 trials per atom (the budget of the
+    # production runs) against the last quarter, for runs of >= 20 trials/atom
+    erows = []
+    for (alloy, T, sim), ch in sorted(chains.items()):
+        al, s = ch["alpha"], ch["s"]
+        n = len(al)
+        if n < 20 * 108:
+            continue
+        K = al.shape[1]
         sd = np.sqrt(np.diag(nulls[K].cov("standard"))).reshape(K, K)
         iu = np.triu_indices(K)
-        for T in (500, 800, 1200):
-            a, b = chains[(alloy, T, 1)], chains[(alloy, T, 2)]
-            ma = a["alpha"][len(a["alpha"]) // 2:].mean(0)[iu]
-            mb = b["alpha"][len(b["alpha"]) // 2:].mean(0)[iu]
-            pred = sd[iu] ** 2 * (1 / a["neff"] + 1 / b["neff"])
-            ratios += list((ma - mb) ** 2 / pred)
-            brows.append(dict(alloy=alloy, T=T, rms_difference=float(np.sqrt(np.mean((ma - mb) ** 2))),
-                              rms_predicted=float(np.sqrt(np.mean(pred)))))
-    with open(os.path.join(DATA, "tamm_between_runs.csv"), "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(brows[0]))
+        w1, w2 = (4 * 108, 6 * 108), (3 * n // 4, n)
+        ne1 = max(1.0, n_accepted(s, w1[0] + 1, w1[1]) / 108 / x_per)
+        ne2 = max(1.0, n_accepted(s, w2[0] + 1, w2[1]) / 108 / x_per)
+        d = (al[w1[0]:w1[1]].mean(0) - al[w2[0]:w2[1]].mean(0))[iu]
+        for lab, (n1, n2) in (("1", (1.0, 1.0)), ("upper", (ne1, ne2))):
+            z = d / (sd[iu] * np.sqrt(1 / n1 + 1 / n2))
+            erows.append(dict(alloy=alloy, T=T, sim=sim, n_eff=lab,
+                              n_eff_window_4_6=round(n1, 1), n_eff_last_quarter=round(n2, 1),
+                              rms_difference=float(np.sqrt(np.mean(d ** 2))),
+                              max_abs_z=float(np.abs(z).max()),
+                              z_CrCr=float(z[list(zip(*iu)).index((1, 1))])))
+            print(erows[-1])
+    with open(os.path.join(DATA, "tamm_equilibration.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(erows[0]))
         w.writeheader()
-        w.writerows(brows)
-    print("between-run variance ratio (observed/predicted): %.2f over %d values"
-          % (np.mean(ratios), len(ratios)))
-    neffs = [r["n_eff"] for r in rows]
-    print("n_eff range %.1f-%.1f, median %.1f" % (min(neffs), max(neffs), np.median(neffs)))
+        w.writerows(erows)
 
     # figure: Cr-Cr along the accepted chain and single-configuration p values
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.9))
